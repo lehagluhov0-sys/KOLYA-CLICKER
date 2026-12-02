@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import "./style.css";
 
 type Rarity = "Обычный" | "Необычный" | "Редкий" | "Эпический" | "Легендарный" | "Мифический";
 type Page = "home" | "shop" | "pets" | "progress" | "more";
@@ -174,7 +175,8 @@ function showToast(message: string): void {
   toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2300);
 }
 function button(label: string, action: string, extra = "", disabled = false): string {
-  return '<button class="action-button" data-action="' + action + '" ' + extra + (disabled ? " disabled" : "") + ">" + label + "</button>";
+  const defaultClass = extra.includes("class=") ? "" : ' class="action-button"';
+  return "<button" + defaultClass + ' data-action="' + action + '" ' + extra + (disabled ? " disabled" : "") + ">" + label + "</button>";
 }
 function card(title: string, body: string, className = ""): string {
   return '<section class="panel ' + className + '"><div class="panel-title">' + title + '</div>' + body + "</section>";
@@ -361,7 +363,7 @@ function rebirthRequirement(): number {
   return Math.floor(25000 * Math.pow(3.2, state.rebirths));
 }
 function dailyReward(): number {
-  return 300 + Math.min(state.dailyStreak + 1, 7) * 250;
+  return 300 + Math.min(state.dailyStreak, 7) * 250;
 }
 function renderProgress(): string {
   const claimedToday = state.lastDailyClaim === todayKey();
@@ -401,7 +403,7 @@ function renderMore(): string {
   }).join("");
   const minutes = Math.floor(state.playSeconds / 60);
   const hours = Math.floor(minutes / 60);
-  return '<div class="section-heading"><div><span class="eyebrow">НАСТРОЙКИ И БОНУСЫ</span><h1>Ещё</h1></div><span class="level-pill">v1.0.0</span></div>" +
+  return '<div class="section-heading"><div><span class="eyebrow">НАСТРОЙКИ И БОНУСЫ</span><h1>Ещё</h1></div><span class="level-pill">v1.0.0</span></div>' +
     card("🎟️ Промокод", '<p class="muted">Введи действующий код. Каждый промокод можно использовать один раз на этом устройстве.</p><form class="promo-form" id="promo-form"><input id="promo-input" type="text" maxlength="24" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off" /><button class="action-button" type="submit">Активировать</button></form><small class="muted">Попробуй: START, KOLYA2026 или FRIEND</small>') +
     card("🎨 Темы оформления", '<p class="muted">Покупай темы за кристаллы и меняй внешний вид игры.</p><div class="skin-grid">' + skins + "</div>") +
     card("📈 Статистика", '<div class="settings-grid"><div><small>Время в игре</small><b>' + hours + " ч " + (minutes % 60) + " мин</b></div><div><small>Яиц открыто</small><b>" + state.eggOpens + "</b></div><div><small>Перерождений</small><b>" + state.rebirths + "</b></div><div><small>Питомцев</small><b>" + state.pets.length + "</b></div></div>") +
