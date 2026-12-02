@@ -9,5 +9,12 @@
   "orientation": "portrait",
   "background_color": "#100b1d",
   "theme_color": "#17102b",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
