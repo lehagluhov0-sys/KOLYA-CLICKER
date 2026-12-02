@@ -234,6 +234,13 @@ function updateWallet(): void {
     sound.classList.toggle("sound-off", !state.sound);
     sound.textContent = state.sound ? "♫" : "♪";
   }
+  document.querySelectorAll<HTMLButtonElement>('[data-action="buy-upgrade"]').forEach((item) => {
+    item.disabled = state.coins < upgradeCost(item.dataset.kind || "");
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-action="buy-egg"]').forEach((item) => {
+    const egg = EGGS.find((entry) => entry.id === item.dataset.egg);
+    item.disabled = !egg || state.coins < egg.price;
+  });
 }
 function applySkin(): void {
   document.documentElement.dataset.skin = state.activeSkin;
@@ -367,7 +374,7 @@ function dailyReward(): number {
 }
 function renderProgress(): string {
   const claimedToday = state.lastDailyClaim === todayKey();
-  const streak = claimedToday ? state.dailyStreak : state.dailyStreak + 1;
+  const streak = claimedToday ? state.dailyStreak : (state.dailyStreak % 7) + 1;
   const dailyBody = '<div class="daily-row"><div class="daily-icon">🎁</div><div class="daily-info"><b>' + (claimedToday ? "Награда получена" : "Ежедневный подарок") + '</b><p>Серия входов: ' + streak + " дн. • " + (streak % 7 === 0 ? "+1 💎 за 7 дней" : "монеты за вход") + '</p></div><button class="buy-button" data-action="claim-daily" ' + (claimedToday ? "disabled" : "") + ">" + (claimedToday ? "Получено" : "Забрать") + "</button></div>";
   const tasksBody = DAILY_TASKS.map((task) => {
     const value = taskValue(task.id);
@@ -531,7 +538,7 @@ function claimDaily(): void {
   const yesterdayDate = new Date();
   yesterdayDate.setDate(yesterdayDate.getDate() - 1);
   const yesterday = yesterdayDate.getFullYear() + "-" + String(yesterdayDate.getMonth() + 1).padStart(2, "0") + "-" + String(yesterdayDate.getDate()).padStart(2, "0");
-  state.dailyStreak = state.lastDailyClaim === yesterday ? Math.min(7, state.dailyStreak + 1) : 1;
+  state.dailyStreak = state.lastDailyClaim === yesterday ? (state.dailyStreak % 7) + 1 : 1;
   const reward = dailyReward();
   addCoins(reward);
   if (state.dailyStreak === 7) state.gems += 1;
@@ -668,6 +675,7 @@ function resetDailyTasksIfNeeded(): void {
 
 let previousTick = performance.now();
 let lastPeriodicSave = previousTick;
+let lastProgressRender = previousTick;
 function gameTick(now: number): void {
   const delta = Math.min(0.5, Math.max(0, (now - previousTick) / 1000));
   previousTick = now;
@@ -676,6 +684,10 @@ function gameTick(now: number): void {
   if (income > 0) {
     addCoins(income);
     updateWallet();
+  }
+  if (currentPage === "progress" && now - lastProgressRender > 1000) {
+    render();
+    lastProgressRender = now;
   }
   state.playSeconds += delta;
   if (now - lastPeriodicSave > 5000) {
