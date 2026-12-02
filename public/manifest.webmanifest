@@ -1,0 +1,13 @@
+{
+  "name": "KOLYA CLICKER",
+  "short_name": "KOLYA CLICKER",
+  "description": "Весёлый кликер с питомцами, улучшениями и испытаниями.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100b1d",
+  "theme_color": "#17102b",
+  "icons": []
+}
